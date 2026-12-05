@@ -1,0 +1,35 @@
+form fields
+
+index.php?page=login.php
+	username
+	password
+	login-php-submit-button
+index.php?page=register.php
+	username
+	password
+	confirm_password
+	my_signature
+	register-php-submit-button
+index.php?page=add-to-your-blog.php
+	csrf-token
+	blog_entry
+	add-to-your-blog-php-submit-button
+index.php?page=dns-lookup.php
+	target_host
+	dns-lookup-php-submit-button
+	
+cookies
+
+phpsessid
+showhints
+
+headers
+
+referer, host, origin, cookie
+
+parameter page - skipped (used for finding files, not in db)
+login with parameters username and password - visible error on both parameters and blind time based
+register with parameters username and password and confirm password - visible error on both parameters
+add blog with parameters blog entry - visible error on both parameters
+dnslookup with parameters target_host - no results - skipped
+user info with parameters username and password - blind time based

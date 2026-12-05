@@ -468,7 +468,20 @@ Command conventions, placeholders and output file naming are in [🧭 phase-walk
     - Include builtin operations
     - Include common table names and its column names
     - Include common parsing operations
-
+    - And remaining, important operations seen in PS
+- Recreate lite version of phase walkthrough. In the prompt, include:
+    - Forget about the structure we've been working with
+    - Create a new workflow structure on your own. Only conditions are: that targets a specific phase and that involves everything needed for the eWPTv2
+    - As thin as possible: don't overload the guide with complicated steps such as many curl calls that can be tested manuall. It's just an example. 
+        - Just list all actions in the most efficient way. Remark the important tricks. For example, how to probe with different inputs in order to infer the underlying SQL engine
+- Which material can be prepared in advance? Premade queries/templates?
+- Pages have to be quickly accessed and thiner. Avoid duplications. Centered on exactly the necessary.
+- Clearly clarify which are the most important links between recon and further phases (for example, for SQLi, param inventory)
+- **Again**: many manual recon operations, such SQLi curls at block b, are really time consuming. Accelerate this doing the investigation on hand (for post you can even use the repeater)
+    - The more I advance through this block B, I realize that is a huge step back using curl instead of BurpSuite. With the repeater, you can send those probes in seconds. In curl, though, you need to craft each payload manually through the CLI then comparing the results reading it. In BurpSuite you even have the rendered html, which gives you directly the result. We need to replace this curl/CLI inspection with BurpSuite inspection instead! (only using if makes a real difference)
+    - What would need to change in block b: instead of crafting curl commands, just list the actions and the probes you need to send. Maintain, nonetheless, the rest of guidance descriptions (what to do with the reuslt, next steps, etc, etc)
+    - There's another block d, naming the engine, which is easy to identify just by looking instead of crafting, executing and analyzing manual commands. The walkthrough is definitely not time efficient.
+    - The links and relations between blocks is not clear at all. It's messy. That part needs attention and refactoring: build a strong methodology of steps (now is scattered all around the guide) that is clear, concise and straight to the point
 ***
 
 ## 🔑 CREDENTIALS TRACKER (all targets)

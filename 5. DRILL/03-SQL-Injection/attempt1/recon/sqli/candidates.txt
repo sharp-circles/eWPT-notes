@@ -1,0 +1,28 @@
+form fields
+
+index.php?page=login.php
+	username
+	password
+	login-php-submit-button
+index.php?page=register.php
+	username
+	password
+	confirm_password
+	my_signature
+	register-php-submit-button
+index.php?page=add-to-your-blog.php
+	csrf-token
+	blog_entry
+	add-to-your-blog-php-submit-button
+index.php?page=dns-lookup.php
+	target_host
+	dns-lookup-php-submit-button
+	
+cookies
+
+phpsessid
+showhints
+
+headers
+
+referer, host, origin, cookie
