@@ -569,7 +569,7 @@ Command conventions, placeholders and output file naming are in [🧭 phase-walk
 - **Again**: block d, step 2. No need for curls, you can do that directly on the browser. Therefore, the phase should be just listing the 2 techniques you need to perform, order by and union. End.
 - **Filtering in sqlmap by parameter matters**
     - That filtering with parameter is covered in further sqlmap steps in the guide. Maintain and extend with current db, tables and columns switches
-
+- Lite version: include the skeleton only with key steps, as a flow diagram. It should contain, though, the explicit payload. The theoretical examples can be skipped, as the diagram should be self explanatory. The idea is that it can be used as a set of instructions to directly work on the exam
 
 ***
 
