@@ -555,7 +555,7 @@ Command conventions, placeholders and output file naming are in [🧭 phase-walk
 - Recreate lite version of phase walkthrough. In the prompt, include:
     - Forget about the structure we've been working with
     - Create a new workflow structure on your own. Only conditions are: that targets a specific phase and that involves everything needed for the eWPTv2
-    - As thin as possible: don't overload the guide with complicated steps such as many curl calls that can be tested manuall. It's just an example. 
+    - As thin as possible: don't overload the guide with complicated steps such as many curl calls that can be tested manually. It's just an example. 
         - Just list all actions in the most efficient way. Remark the important tricks. For example, how to probe with different inputs in order to infer the underlying SQL engine
 - Which material can be prepared in advance? Premade queries/templates?
 - Pages have to be quickly accessed and thiner. Avoid duplications. Centered on exactly the necessary.
