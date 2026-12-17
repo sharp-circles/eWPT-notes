@@ -53,7 +53,9 @@ Each phase folder follows the same shape:
 
 | File | Role |
 |---|---|
+| `eagle-eye.md` | High-level phase map and handoffs, where available |
 | `🧭 phase-walkthrough.md` | **Core.** Hybrid theory and practice guide through the phase. Built by cross-referencing WSTG, INE and PortSwigger labs |
+| `🪶 phase-walkthrough-lite.md` | Concise, exam-time workflow where available; use the full walkthrough for detail |
 | `📜 cheatsheet.md` | Extended command database, used when the main commands do not apply or fail |
 | `📝 notes.md` | Condensed INE notes for the phase |
 | `🧪 LABS/` | Practical labs summarized in markdown |
@@ -84,6 +86,6 @@ Progress is tracked in [iterations.md](5.%20DRILL/iterations.md).
 ## Suggested usage
 
 1. Read [guideline.md](3.%20EXAM%20STRATEGY/guideline.md) for the exam rules and workflow.
-2. Work from `4. FINAL STRUCTURE`, starting with `00-Exam-Setup-and-Proxies` and then each `phase-walkthrough.md` in order.
+2. Work from `4. FINAL STRUCTURE`, starting with `00-Exam-Setup-and-Proxies` and then each phase walkthrough in order; use the lite version where available for a shorter exam-time workflow.
 3. Reach for the phase `cheatsheet.md` and `faq.md` when the walkthrough is not enough.
 4. Use `1. NOTES` only to look up background theory.
