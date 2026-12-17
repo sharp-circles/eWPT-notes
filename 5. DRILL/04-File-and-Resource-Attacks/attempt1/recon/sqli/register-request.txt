@@ -1,0 +1,16 @@
+POST /mutillidae/index.php?page=register.php HTTP/1.1
+Host: meta2
+Content-Length: 105
+Cache-Control: max-age=0
+Accept-Language: en-US,en;q=0.9
+Origin: http://meta2
+Content-Type: application/x-www-form-urlencoded
+Upgrade-Insecure-Requests: 1
+User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36
+Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+Referer: http://meta2/mutillidae/index.php?page=register.php
+Accept-Encoding: gzip, deflate, br
+Cookie: PHPSESSID=74171d45260274ea05ff6e738b046194
+Connection: keep-alive
+
+username=das&password=dsa&confirm_password=dsa&my_signature=dsa&register-php-submit-button=Create+Account
