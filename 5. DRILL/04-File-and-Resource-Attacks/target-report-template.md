@@ -523,6 +523,33 @@ Command conventions, placeholders and output file naming are in [🧭 phase-walk
 
     ```
 
+#### `WSTG-ATHZ-01` · `Secret administrative pages`
+
+- **Related questions:** `Qxx`
+- **URL / parameter:** `http://meta2/mutillidae/index.php?page=php://filter/convert.base64-encode/resource=idnex.php`
+- **Type and technique:** `LFI / Path traversal`
+- **Flag / value:** `Secret pages exposed`
+- **Evidence**:
+```
+   		case "secret.php":
+   		case "admin.php":
+   		case "_adm.php":
+   		case "_admin.php":
+   		case "root.php":
+   		case "administrator.php":
+   		case "auth.php":
+   		case "hidden.php":
+   		case "console.php":
+   		case "conf.php":
+   		case "_private.php":
+   		case "private.php":
+   		case "access.php":
+   		case "control.php":
+   		case "control-panel.php":
+```
+
+Put here the other findings
+
 #### `<WSTG-ID>` · `<Finding title>`
 
 - **Related questions:** `Qxx`
@@ -538,14 +565,21 @@ Command conventions, placeholders and output file naming are in [🧭 phase-walk
 
 ### 4. Lessons
 
-*Phases need to be shortened in time*
+**Recon**
 
 - During the recon phase, you can start to identify, at the same time, which inputs are reflected, stored or DOM for the XSS phase. Just note that down and keep moving. That eliminates manual curl phase to identify Stored XSS, for example
+- **Important**: improve this phase so it's clear which are the main candidates for each vulnerability. In the reconnaissance you can save time by looking ahead the potential traits for each and get straight to the point in each vulnerability phase.
+
+**XSS**
+
 - When discovering DOM XSS, instead of doing it with curl and for / while loops, gathering manually all js urls, saved them into a txt file and grep each line
 - Very important: work in the identification phase and find out the best way to perform it. Right now there are operations taking too much time only for this phase.
 - Headers and cookies. It's enough with the ones in the guide? Should be performed page by page?
 - Sweep whole application vs based on questions. Analyze this. The idea would be following a methodology but not trapping yourself into a rabgitbit hole. **Review identification**
 - I'll say it again: XSS identification phase! We need to accelerate that. Study how can you leverage in BS in order to speed things up.
+
+**SQLi**
+
 - In SQLi, when identifying source parameters, regular ones, such as GET/POST parameters, text fields, search boxes or form values, are clear. But what happens with cookies and headers? Should we exploit the ones already appear in the requests caught by BurpSuite or, rather, adding more on our own?
 - Improvements at SQLi (all engines)
     - Include builtin operations
@@ -570,6 +604,13 @@ Command conventions, placeholders and output file naming are in [🧭 phase-walk
 - **Filtering in sqlmap by parameter matters**
     - That filtering with parameter is covered in further sqlmap steps in the guide. Maintain and extend with current db, tables and columns switches
 - Lite version: include the skeleton only with key steps, as a flow diagram. It should contain, though, the explicit payload. The theoretical examples can be skipped, as the diagram should be self explanatory. The idea is that it can be used as a set of instructions to directly work on the exam
+
+**File and resource attacks**
+
+- Block A, first part. Again, same: first block analyze candidates with curl. This is not accurate. Many false positives (file, load, template... You can find those everywhere and means nothing). Change this to manual inspection and recognition from BurpSuite. Except form very specific scenarios, this makes little sense. For example, for command injection: this is not taking that into account.
+- Black A, second part. Same here, it's assuming, first, that you have source files in recon, which is not true; and second, that input type is file, which will be missing text types pointing to command injections, as an example.
+- Block B. No, reduce. We don't wan't curl. It's way faster with BS.    
+    - In case path traversal first attempt doesn't work, remember further techniques (like double encoding and url encoding) and check other differences (status and size)
 
 ***
 
