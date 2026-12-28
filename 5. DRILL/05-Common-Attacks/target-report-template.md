@@ -686,6 +686,7 @@ rtt min/avg/max/mdev = 0.035/0.067/0.101/0.020 ms
 - What's the best utility of commix? 
     - From all options (reverse or bind connection, os shell), what should I select? 
     - Is the key of commix executing commands through the shell directly on the victim's system?
+- Check extensions on BurpSuite for the exam
 - **Important**: Create flow diagram for the simplest overview possible
     - Main points and sub branching for each
     - Separate each main category so it gives the full, clarified overview. For example, at the top: Path traversal, Command injection, File upload. From each, items belonging to each category should unfold. And this would be recursive. Same for each item inside. And so on
