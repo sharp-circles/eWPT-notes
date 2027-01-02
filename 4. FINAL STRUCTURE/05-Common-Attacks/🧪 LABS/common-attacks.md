@@ -473,5 +473,278 @@ Cookie: session=abc123
 
 ---
 
+### [PS-CSRF-01] CSRF vulnerability with no defenses
 
+**Scenario:** The application processes state-changing requests (such as updating a user's email address) using only session cookies for authentication, without anti-CSRF tokens or `SameSite` cookie protections. Because the browser automatically attaches cookies to cross-origin requests, a malicious site can trigger unauthorized actions on behalf of an authenticated victim.
 
+**Solution:**
+
+1. Log in as a standard user, open `/my-account`, and submit an email change while capturing the request in Burp Suite to confirm no CSRF token or secondary verification is present.
+2. Prepare a cross-origin HTML form that auto-submits the state-changing parameters to the target endpoint:
+
+```html
+<form id="csrf-form" action="https://target.web-security-academy.net/my-account/change-email" method="POST">
+  <input type="hidden" name="email" value="attacker@example.com">
+</form>
+<script>
+  document.getElementById("csrf-form").submit();
+</script>
+
+```
+
+3. Host the proof-of-concept page in the exploit server and deliver it to the victim context to trigger the unauthorized state update.
+4. Verify the account state reflects the modified attribute and completes the lab objective.
+
+> **Key Takeaway:** Protect state-changing endpoints with unpredictable per-session or per-request anti-CSRF tokens alongside appropriate `SameSite` cookie attributes, and never rely solely on ambient session cookies.
+
+---
+
+### [PS-CSRF-02] CSRF where token validation depends on request method
+
+**Scenario:** The application enforces anti-CSRF token validation only for specific HTTP methods (such as `POST`) while skipping token checks when the same state-changing endpoint receives an alternative verb (such as `GET`). Because the server still honors the parameter update over the unvalidated method, cross-origin requests can bypass token enforcement.
+
+**Solution:**
+
+1. Authenticate as a standard user, capture the email-change request in Burp Suite, and confirm that the server rejects `POST` submissions missing a valid CSRF token.
+2. Send the request to Repeater and change the HTTP method to `GET`, moving the state-changing parameter into the query string to verify whether the server applies the update without a token.
+3. Host a cross-origin page on the exploit server that triggers the `GET` request automatically (such as via a `<script>` navigation or image/form request) when visited by the victim:
+
+```html
+<script>
+  window.location = "https://target.web-security-academy.net/my-account/change-email?email=attacker@example.com";
+</script>
+
+```
+
+4. Deliver the exploit page to trigger the unauthorized account change and confirm the lab completes.
+
+> **Key Takeaway:** Enforce anti-CSRF token verification across all HTTP methods that can mutate state, and disallow state changes over `GET` requests altogether.
+
+---
+
+### [PS-CSRF-03] CSRF where token validation depends on token being present
+
+**Scenario:** The application validates anti-CSRF tokens only when a token parameter is included in the request, skipping verification when the parameter is omitted. Because the server still applies the state change without a token, an attacker can strip the token from a forged cross-origin request to trigger unauthorized actions.
+
+**Solution:**
+
+1. Authenticate as a standard user, capture the email-change request in Burp Suite, and remove the CSRF token parameter before replaying to confirm the server still accepts the update.
+2. Build an auto-submitting cross-origin HTML form on the exploit server that omits the CSRF token field altogether:
+
+```html
+<form id="csrf-form" action="https://target.web-security-academy.net/my-account/change-email" method="POST">
+  <input type="hidden" name="email" value="attacker@example.com">
+</form>
+<script>
+  document.getElementById("csrf-form").submit();
+</script>
+
+```
+
+3. Deliver the hosted page to the victim context so the browser issues the tokenless request with ambient session cookies.
+4. Confirm the account attribute changed and complete the lab objective.
+
+> **Key Takeaway:** Always require and validate an anti-CSRF token unconditionally on state-changing requests—never treat an absent token as an optional or bypassed check.
+
+---
+
+### [PS-CSRF-04] CSRF where token is not tied to user session
+
+**Scenario:** The application validates anti-CSRF tokens only for syntactic presence or pool membership rather than binding each token to the authenticated user's session. Because another valid account can generate acceptable tokens, cross-origin requests can reuse a foreign token to bypass CSRF defenses.
+
+**Solution:**
+
+1. Log in as a secondary account, capture a valid email-change request in Burp Suite, and note the generated `csrf` token value.
+2. Replay or test the token against the primary victim's session (for example, in Repeater or via a cross-origin form submission) to confirm the server accepts a token issued to a different user.
+3. Build an auto-submitting cross-origin HTML form on the exploit server embedding that non-session-bound token:
+
+```html
+<form id="csrf-form" action="https://target.web-security-academy.net/my-account/change-email" method="POST">
+  <input type="hidden" name="email" value="attacker@example.com">
+  <input type="hidden" name="csrf" value="VALID_TOKEN_FROM_OTHER_SESSION">
+</form>
+<script>
+  document.getElementById("csrf-form").submit();
+</script>
+
+```
+
+4. Deliver the hosted page to the victim context so the unauthorized state update executes and completes the lab.
+
+> **Key Takeaway:** Cryptographically bind every anti-CSRF token to the specific authenticated session (and enforce expiration/single-use controls) so tokens from one user cannot authorize actions in another.
+
+---
+
+### [PS-CSRF-05] CSRF where token is tied to non-session cookie
+
+**Scenario:** The application validates anti-CSRF tokens against a separate `csrfKey` cookie rather than the authenticated session ID, and a secondary endpoint (such as search) reflects user input into a `Set-Cookie` header without CSRF protection. Because the key/token pair is reusable across accounts and the cookie can be injected cross-site, an attacker can align both values in the victim's browser to forge a state-changing request.
+
+**Solution:**
+
+1. Log in to your account in Burp's browser, submit the email-update form, and send the captured request from Proxy history to Repeater. Confirm that altering `session` logs you out, while altering `csrfKey` only rejects the token—indicating `csrfKey` is not bound to the session.
+2. Log in to a second account in an incognito window, capture a fresh email-update request in Repeater, and verify that swapping the first account's `csrfKey` cookie and `csrf` parameter into it is accepted.
+3. Perform a search in the original session and inspect the request in Repeater to confirm the search parameter is reflected in a `Set-Cookie` header (allowing CRLF cookie injection without CSRF defenses).
+4. Host a proof-of-concept page on the exploit server built from the email-change request using your CSRF token and a new email address, omitting the auto-submit `<script>` block in favor of an `<img>` tag that injects `csrfKey` with `SameSite=None` and submits the form via `onerror`:
+
+```html
+<form action="https://YOUR-LAB-ID.web-security-academy.net/my-account/change-email" method="POST">
+  <input type="hidden" name="email" value="victim-new@example.com">
+  <input type="hidden" name="csrf" value="YOUR-TOKEN">
+</form>
+<img src="https://YOUR-LAB-ID.web-security-academy.net/?search=test%0d%0aSet-Cookie:%20csrfKey=YOUR-KEY%3b%20SameSite=None" onerror="document.forms[0].submit()">
+
+```
+
+5. Store the exploit and deliver it to the victim so the cookie injection and form submission execute together.
+
+> **Key Takeaway:** Bind CSRF tokens strictly to the server-side session rather than a standalone cookie, and prevent CRLF/header injection on all endpoints that set cookies.
+
+---
+
+### [PS-CSRF-06] CSRF where token is duplicated in cookie
+
+**Scenario:** The application implements a double-submit CSRF defense by comparing the `csrf` request parameter against a `csrf` cookie value, without verifying that either value is bound to the authenticated session. Because the server only checks equality between the two values—and a secondary endpoint allows injecting a cookie via CRLF/header reflection—an attacker can align both values in the victim's browser to forge a state-changing request.
+
+**Solution:**
+
+1. Log in to your account, submit the email-update form, and inspect the request in Burp Suite to observe that the `csrf` parameter and `csrf` cookie share the same value without session binding.
+2. Confirm that the application accepts a forged request whenever the `csrf` parameter and `csrf` cookie match (and verify how the cookie can be set on the victim's browser, such as via a search/header cookie-injection vector).
+3. Host a proof-of-concept page on the exploit server containing the email-change form with the chosen `csrf` token and a replacement email address, paired with a cookie-injection trigger (such as an `<img>` tag setting `csrf` with `SameSite=None` and submitting the form on error):
+
+```html
+<form action="https://YOUR-LAB-ID.web-security-academy.net/my-account/change-email" method="POST">
+  <input type="hidden" name="email" value="victim-new@example.com">
+  <input type="hidden" name="csrf" value="YOUR-TOKEN">
+</form>
+<img src="https://YOUR-LAB-ID.web-security-academy.net/?search=test%0d%0aSet-Cookie:%20csrf=YOUR-TOKEN%3b%20SameSite=None" onerror="document.forms[0].submit()">
+
+```
+
+4. Store the exploit and deliver it to the victim so the matching cookie is set before the form submits, completing the lab.
+
+> **Key Takeaway:** Double-submit cookie patterns remain vulnerable if attackers can set cookies or if tokens lack cryptographic session binding; prefer server-side session-bound tokens and strict header sanitization.
+
+---
+
+### [PS-SAMESITE-01] SameSite Lax bypass via method override
+
+**Scenario:** The application sets session cookies without an explicit `SameSite` attribute, causing modern browsers to apply `Lax` restrictions by default. While `Lax` blocks cookies on cross-site `POST` requests, it still permits them on top-level `GET` navigations—and the server supports an application-level method override parameter (`_method`) that treats a `GET` request as a `POST` action.
+
+**Solution:**
+
+1. Log in as a standard user, submit the email-change form, and send the captured `POST /my-account/change-email` request from Burp Proxy history to Repeater.
+2. Convert the request to `GET` in Repeater and confirm the endpoint rejects bare `GET` requests, then test adding `_method=POST` to the query string to verify the server honors the overridden method.
+3. Host a page on the exploit server that triggers a top-level `GET` navigation carrying the `email` and `_method=POST` parameters so the browser attaches the `Lax` session cookie:
+
+```html
+<script>
+  document.location = "https://YOUR-LAB-ID.web-security-academy.net/my-account/change-email?email=victim-new@example.com&_method=POST";
+</script>
+
+```
+
+4. Test against your own account first, then update the email address and deliver the exploit to the victim to complete the lab.
+
+> **Key Takeaway:** `SameSite=Lax` is not a substitute for anti-CSRF tokens—especially when routing layers accept method-override parameters over `GET`—so enforce state-changing verbs, tokens, and `SameSite=Strict` where appropriate.
+
+---
+
+### [PS-SAMESITE-02] SameSite Strict bypass via client-side redirect
+
+**Scenario:** The application sets session cookies with `SameSite=Strict` and omits anti-CSRF tokens on `/my-account/change-email`, which also accepts `GET` requests. Although `SameSite=Strict` blocks cookies on cross-site requests, a client-side redirect gadget (`/post/comment/confirmation` using `postId` in `commentConfirmationRedirect.js`) supports path traversal into a same-site `GET` request where the browser attaches the session cookie.
+
+**Solution:**
+
+1. Log in, submit an email change, and inspect `POST /my-account/change-email` in Burp Proxy history to confirm there is no CSRF token and that `POST /login` sets `SameSite=Strict`. Convert the request to `GET` in Repeater to confirm the endpoint accepts `GET`.
+2. Post a comment to observe `/post/comment/confirmation?postId=x`, inspect `commentConfirmationRedirect.js`, and test path traversal (`?postId=1/../../my-account`) to verify the redirect reaches protected endpoints.
+3. Host a script on the exploit server that navigates to the confirmation gadget with a traversal payload targeting the `GET` email-change endpoint (encoding `&` as `%26` and including `submit=1`):
+
+```html
+<script>
+  document.location = "https://YOUR-LAB-ID.web-security-academy.net/post/comment/confirmation?postId=1/../../my-account/change-email?email=pwned%40web-security-academy.net%26submit=1";
+</script>
+
+```
+
+4. Test on your own account first, change the email to one that does not match yours, store the exploit, and deliver it to the victim.
+
+> **Key Takeaway:** `SameSite=Strict` does not stop CSRF when combined with client-side redirect gadgets and state-changing `GET` endpoints; enforce anti-CSRF tokens, reject state mutations over `GET`, and validate redirect targets.
+
+---
+
+### [PS-JWT-01] JWT authentication bypass via unverified signature
+
+**Scenario:** The application manages sessions with JSON Web Tokens (JWTs) and decodes their claims without verifying the cryptographic signature. Because integrity checking is omitted, a user can alter identity claims (such as `sub`) and impersonate a privileged account to access restricted endpoints.
+
+**Solution:**
+
+1. Log in as a standard user (`wiener:peter`), locate the JWT-bearing request (such as `GET /my-account`) in Burp Proxy history, and send it to Repeater.
+2. Inspect the decoded header and payload (using Inspector or the JWT Editor tab), then update the subject claim from `"wiener"` to `"administrator"` while keeping the existing token structure.
+3. Replay the modified request against `/admin` (or verify the redirected session) to confirm administrative access:
+
+```http
+GET /admin HTTP/1.1
+Host: target.web-security-academy.net
+Cookie: session=<modified-header>.<modified-payload>.<original-signature>
+
+```
+
+4. Follow the admin panel response to locate and invoke the user-deletion endpoint (such as `/admin/delete?username=carlos`) to complete the lab.
+
+> **Key Takeaway:** Always verify JWT signatures against a trusted key and algorithm allowlist before trusting any header or payload claims.
+
+---
+
+### [PS-JWT-02] JWT authentication bypass via flawed signature verification
+
+**Scenario:** The application accepts unsigned JSON Web Tokens (JWTs) due to flawed algorithm/signature verification. Trusting the header's algorithm indicator rather than enforcing a verified cryptographic check lets a client alter identity claims and reach restricted routes.
+
+**Solution:**
+
+1. Sign in with `wiener:peter`, send the session-bearing `GET /my-account` request to Repeater, and confirm `/admin` is blocked.
+2. In the JWT Editor tab, switch the header algorithm to the unsigned option, update `sub` to `administrator`, and strip the signature component while preserving token segment delimiters.
+3. Replay the request against `/admin` to verify administrative access:
+
+```http
+GET /admin HTTP/1.1
+Host: target.web-security-academy.net
+Cookie: session=<unsigned-header>.<modified-payload>.
+
+```
+
+4. Use the admin response to trigger the user-removal action for `carlos` (`/admin/delete?username=carlos`).
+
+> **Key Takeaway:** Reject unsigned tokens outright on the server and enforce an explicit algorithm allowlist with verified key material.
+
+---
+
+### [PS-JWT-02] JWT authentication bypass via weak signing key
+
+**Scenario:** The application verifies symmetric JWT signatures (HS256) using a weak secret key. Asymmetric algorithms (such as RS256) are rejected by the admin verification path, whereas recovering the weak HS256 secret enables re-signing modified claims (`sub`) to reach restricted routes.
+
+**Solution:**
+
+1. Load **JWT Editor** from the BApp Store in Burp Suite. Log in, send `GET /my-account` to **Repeater**, change the path to `/admin`, and confirm access is blocked.
+2. Copy the JWT and run `hashcat` (use `--show` on repeat runs to display prior results):
+
+```bash
+hashcat -a 0 -m 16500 <YOUR-JWT> /path/to/jwt.secrets.list
+
+```
+
+Expected cracked secret: `secret1`.
+3. Base64-encode `secret1` in **Burp Decoder**. Open **JWT Editor Keys** → **New Symmetric Key** → **Generate** (key size updates automatically), set `k` to the Base64 value, and click **OK**.
+4. In Repeater's **JSON Web Token** tab on `GET /admin`, keep `alg` as `HS256` (switching to `RS256` fails on the admin endpoint), update `sub` to `administrator`, click **Sign**, select the JWK key with **Don't modify header** checked, and click **OK**:
+
+```http
+GET /admin HTTP/1.1
+Host: target.web-security-academy.net
+Cookie: session=<header>.<modified-payload>.<signature>
+
+```
+
+5. Send the request to verify admin access, copy the delete URL for `carlos` (`/admin/delete?username=carlos`), and send that request to complete the lab.
+
+> **Key Takeaway:** Enforce strong symmetric secrets (or explicit algorithm allowlists) and reject mismatched or weak signing parameters.
+
+---
